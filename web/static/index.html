@@ -1,0 +1,499 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ИАС «РадиоАналитика» — Вариант 23</title>
+  <style>
+    :root {
+      --primary: #1B4F72;
+      --accent: #2874A6;
+      --teal: #1ABC9C;
+      --bg: #F4F6F9;
+      --card: #FFFFFF;
+      --border: #DCE3EB;
+      --text: #1F2D3D;
+      --muted: #5D6D7E;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: "Segoe UI", "DejaVu Sans", Arial, sans-serif; background: var(--bg); color: var(--text); line-height: 1.45; }
+    header { background: linear-gradient(135deg, var(--primary), var(--accent)); color: #fff; padding: 18px 28px; display: flex; justify-content: space-between; align-items: center; }
+    header h1 { font-size: 20px; font-weight: 700; }
+    header p { font-size: 13px; opacity: 0.9; margin-top: 3px; }
+    .badge { background: rgba(255,255,255,0.18); padding: 6px 12px; border-radius: 6px; font-size: 12.5px; font-weight: 600; }
+    nav { background: #fff; border-bottom: 1px solid var(--border); padding: 0 28px; display: flex; gap: 6px; }
+    nav button { background: none; border: none; border-bottom: 3px solid transparent; padding: 13px 18px; font-size: 14px; font-weight: 600; color: var(--muted); cursor: pointer; transition: 0.15s; }
+    nav button.active { color: var(--primary); border-bottom-color: var(--primary); }
+    nav button:hover { color: var(--accent); }
+    main { max-width: 1320px; margin: 20px auto; padding: 0 24px 36px; }
+    .tab { display: none; }
+    .tab.active { display: block; }
+    .card { background: var(--card); border: 1px solid var(--border); border-radius: 10px; padding: 18px 20px; margin-bottom: 18px; box-shadow: 0 1px 4px rgba(0,0,0,0.04); }
+    .card h2 { font-size: 16px; color: var(--primary); margin-bottom: 12px; }
+    .card h3 { font-size: 14px; color: var(--accent); margin-bottom: 8px; }
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+    .controls { display: flex; flex-wrap: wrap; gap: 12px; align-items: flex-end; margin-bottom: 14px; }
+    label { display: flex; flex-direction: column; font-size: 12.5px; color: var(--muted); font-weight: 600; gap: 4px; }
+    select, input[type="text"], input[type="number"], input[type="file"] {
+      padding: 7px 10px; border: 1px solid #C5D0DC; border-radius: 6px; font-size: 13px; color: var(--text); background: #fff;
+    }
+    .btn { background: var(--primary); color: #fff; border: none; padding: 8px 16px; border-radius: 6px; font-size: 13px; font-weight: 600; cursor: pointer; }
+    .btn:hover { background: var(--accent); }
+    .btn-secondary { background: #EBF2F7; color: var(--primary); }
+    .btn-secondary:hover { background: #D6E6F2; }
+    table { width: 100%; border-collapse: collapse; font-size: 13px; margin-top: 8px; }
+    th, td { border: 1px solid var(--border); padding: 7px 9px; text-align: center; }
+    th { background: #EDF3F8; color: var(--primary); font-weight: 700; }
+    td input { width: 82px; text-align: center; padding: 4px 6px; }
+    td input.name-inp { width: 170px; text-align: left; }
+    .chart-box { text-align: center; }
+    .chart-box img { max-width: 100%; height: auto; border-radius: 6px; border: 1px solid #EAEFF4; }
+    .kpi { background: #F8FBFD; border-left: 4px solid var(--primary); padding: 14px 16px; border-radius: 8px; }
+    .kpi .val { font-size: 22px; font-weight: 700; color: var(--primary); margin-top: 4px; }
+    .kpi .lbl { font-size: 12.5px; color: var(--muted); }
+    .result-banner { background: #E8F8F5; border: 1px solid #A3E4D7; color: #117864; padding: 11px 14px; border-radius: 8px; font-weight: 600; margin-top: 10px; }
+    .formula-box { background: #F8F9FA; border: 1px solid var(--border); padding: 10px 12px; border-radius: 6px; font-family: "DejaVu Sans Mono", monospace; font-size: 12px; overflow-x: auto; margin-top: 8px; }
+  </style>
+</head>
+<body>
+  <header>
+    <div>
+      <h1>ИАС «РадиоАналитика» — Поддержка принятия управленческих решений</h1>
+      <p>Профиль предприятия: Производитель оборудования для беспроводной связи (Вариант 23, РУТ МИИТ)</p>
+    </div>
+    <div class="badge">Python 3 · ООП · NumPy / Pandas / SciPy / Matplotlib</div>
+  </header>
+
+  <nav>
+    <button id="nav-quality" class="active" onclick="switchTab('quality')">1. Технический уровень</button>
+    <button id="nav-forecast" onclick="switchTab('forecast')">2. Прогноз показателей</button>
+    <button id="nav-opt" onclick="switchTab('opt')">3. Оптимизация поставок</button>
+    <button id="nav-dash" onclick="switchTab('dash')">4. Сводный дашборд</button>
+  </nav>
+
+  <main>
+    <!-- TAB 1: QUALITY -->
+    <section id="tab-quality" class="tab active">
+      <div class="card">
+        <h2>Оценка технического уровня (качества продукции)</h2>
+        <div class="controls">
+          <label>Тип продукции
+            <select id="q-type" onchange="onProductTypeChange()"></select>
+          </label>
+          <label>Модель оценки
+            <select id="q-strategy" onchange="evaluateQuality()">
+              <option value="additive">Средневзвешенная арифметическая</option>
+              <option value="geometric">Средневзвешенная геометрическая</option>
+              <option value="radar_area">Площадь радиальной диаграммы</option>
+            </select>
+          </label>
+          <button class="btn" onclick="evaluateQuality()">Рассчитать</button>
+          <button class="btn btn-secondary" onclick="addSampleRow()">+ Добавить образец</button>
+          <label>Загрузить CSV
+            <input type="file" id="q-file" accept=".csv" onchange="uploadQualityCsv(this)" />
+          </label>
+        </div>
+        <div id="q-input-table"></div>
+      </div>
+
+      <div class="card">
+        <h2>Результаты расчёта и ранжирования</h2>
+        <div id="q-result-table"></div>
+      </div>
+
+      <div class="grid-2">
+        <div class="card chart-box">
+          <h3>Радиальная диаграмма относительных характеристик</h3>
+          <img id="q-radar-img" alt="Радиальная диаграмма" />
+        </div>
+        <div class="card chart-box">
+          <h3>Столбчатая диаграмма технического уровня (по убыванию)</h3>
+          <img id="q-bar-img" alt="Столбчатая диаграмма" />
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 2: FORECAST -->
+    <section id="tab-forecast" class="tab">
+      <div class="card">
+        <h2>Анализ исходных данных и выбор модели регрессии</h2>
+        <div class="controls">
+          <label>Загрузить свой CSV-датасет
+            <input type="file" id="f-file" accept=".csv" onchange="uploadForecastCsv(this)" />
+          </label>
+          <label>Активная модель для прогноза
+            <select id="f-degree">
+              <option value="1">Линейная регрессия (степень 1)</option>
+              <option value="2" selected>Полиномиальная регрессия (степень 2)</option>
+              <option value="3">Полиномиальная регрессия (степень 3)</option>
+            </select>
+          </label>
+        </div>
+        <div id="f-metrics-table"></div>
+        <div id="f-formula" class="formula-box"></div>
+      </div>
+
+      <div class="grid-2">
+        <div class="card chart-box">
+          <h3>Матрица парных корреляций Пирсона</h3>
+          <img id="f-heatmap-img" alt="Тепловая карта корреляций" />
+        </div>
+        <div class="card chart-box">
+          <h3>Сравнение моделей (контроль переобучения)</h3>
+          <img id="f-comp-img" alt="Сравнение моделей" />
+        </div>
+      </div>
+
+      <div class="grid-2">
+        <div class="card">
+          <h2>Точечный прогноз по введённым признакам</h2>
+          <div id="f-point-inputs" class="controls"></div>
+          <button class="btn" onclick="runPointForecast()">Рассчитать прогноз</button>
+          <div id="f-point-result" class="result-banner" style="display:none;"></div>
+        </div>
+        <div class="card">
+          <h2>Интервальный прогноз (варьирование одного признака)</h2>
+          <div class="controls">
+            <label>Варьируемый признак
+              <select id="f-var-feature" onchange="updateIntervalBounds()"></select>
+            </label>
+            <label>От
+              <input type="number" step="any" id="f-start" style="width:95px;" />
+            </label>
+            <label>До
+              <input type="number" step="any" id="f-end" style="width:95px;" />
+            </label>
+            <button class="btn" onclick="runIntervalForecast()">Построить график</button>
+          </div>
+          <div class="chart-box">
+            <img id="f-interval-img" alt="График зависимости" />
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 3: OPTIMIZATION -->
+    <section id="tab-opt" class="tab">
+      <div class="card">
+        <h2>Оптимизация поставок базовых станций (Линейное программирование)</h2>
+        <p style="font-size:13px; color:var(--muted); margin-bottom:10px;">
+          Вариант 23: 3 производственные линии (BS1, BS2, BS3) и 4 оператора связи (O1–O4). Все параметры доступны для редактирования.
+        </p>
+        <div id="opt-input-table"></div>
+        <div style="margin-top:12px;">
+          <button class="btn" onclick="solveOptimization()">Найти оптимальный план</button>
+        </div>
+        <div id="opt-summary" class="result-banner" style="display:none;"></div>
+      </div>
+
+      <div class="grid-2">
+        <div class="card chart-box">
+          <h3>Оптимальный план распределения поставок</h3>
+          <img id="opt-plan-img" alt="План поставок" />
+        </div>
+        <div class="card chart-box">
+          <h3>Загрузка производственных мощностей</h3>
+          <img id="opt-util-img" alt="Загрузка линий" />
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 4: DASHBOARD -->
+    <section id="tab-dash" class="tab">
+      <div class="grid-3" id="dash-kpis" style="margin-bottom:18px;"></div>
+      <div class="card chart-box">
+        <h2>Обобщённый аналитический дашборд ИАС «РадиоАналитика»</h2>
+        <img id="dash-img" alt="Сводный дашборд" />
+      </div>
+    </section>
+  </main>
+
+  <script>
+    let catalog = {};
+    let forecastOverview = null;
+    let optProblem = null;
+
+    function switchTab(name) {
+      document.querySelectorAll('.tab').forEach(el => el.classList.remove('active'));
+      document.querySelectorAll('nav button').forEach(el => el.classList.remove('active'));
+      document.getElementById('tab-' + name).classList.add('active');
+      document.getElementById('nav-' + name).classList.add('active');
+      if (name === 'dash') loadDashboard();
+    }
+
+    async function api(url, method = 'GET', body = null) {
+      const opts = { method, headers: { 'Content-Type': 'application/json' } };
+      if (body) opts.body = JSON.stringify(body);
+      const r = await fetch(url, opts);
+      return await r.json();
+    }
+
+    // ── QUALITY ──
+    async function initQuality() {
+      catalog = await api('/api/quality/catalog');
+      const sel = document.getElementById('q-type');
+      sel.innerHTML = '';
+      for (const [k, v] of Object.entries(catalog)) {
+        const opt = document.createElement('option');
+        opt.value = k;
+        opt.textContent = v.label;
+        sel.appendChild(opt);
+      }
+      renderQualityInputs();
+      await evaluateQuality();
+    }
+
+    function onProductTypeChange() {
+      renderQualityInputs();
+      evaluateQuality();
+    }
+
+    function renderQualityInputs() {
+      const ptype = document.getElementById('q-type').value;
+      const spec = catalog[ptype];
+      let html = '<table><thead><tr><th>Образец</th>';
+      spec.criteria.forEach(c => {
+        const arrow = c.direction === 'max' ? '↑' : '↓';
+        html += `<th>${c.label}<br><small>(${c.unit}, ${arrow}, w=${c.weight})</small></th>`;
+      });
+      html += '</tr></thead><tbody id="q-tbody">';
+      spec.samples.forEach(s => {
+        html += `<tr><td><input class="name-inp" type="text" value="${s.name}" /></td>`;
+        spec.criteria.forEach(c => {
+          html += `<td><input type="number" step="any" data-key="${c.key}" value="${s.values[c.key]}" /></td>`;
+        });
+        html += '</tr>';
+      });
+      html += '</tbody></table>';
+      document.getElementById('q-input-table').innerHTML = html;
+    }
+
+    function addSampleRow() {
+      const ptype = document.getElementById('q-type').value;
+      const spec = catalog[ptype];
+      const tbody = document.getElementById('q-tbody');
+      const tr = document.createElement('tr');
+      let cells = `<td><input class="name-inp" type="text" value="Новый образец" /></td>`;
+      spec.criteria.forEach(c => {
+        const defVal = spec.samples[0] ? spec.samples[0].values[c.key] : 1;
+        cells += `<td><input type="number" step="any" data-key="${c.key}" value="${defVal}" /></td>`;
+      });
+      tr.innerHTML = cells;
+      tbody.appendChild(tr);
+    }
+
+    function collectQualitySamples() {
+      const rows = document.querySelectorAll('#q-tbody tr');
+      const samples = [];
+      rows.forEach(tr => {
+        const name = tr.querySelector('.name-inp').value.trim() || 'Образец';
+        const values = {};
+        tr.querySelectorAll('input[data-key]').forEach(inp => {
+          values[inp.dataset.key] = parseFloat(inp.value) || 0;
+        });
+        samples.push({ name, values });
+      });
+      return samples;
+    }
+
+    async function evaluateQuality() {
+      const ptype = document.getElementById('q-type').value;
+      const strategy = document.getElementById('q-strategy').value;
+      const samples = collectQualitySamples();
+      catalog[ptype].samples = samples;
+      const res = await api('/api/quality/evaluate', 'POST', { product_type: ptype, strategy, samples });
+      if (res.error) return alert(res.error);
+      document.getElementById('q-radar-img').src = 'data:image/png;base64,' + res.radar_b64;
+      document.getElementById('q-bar-img').src = 'data:image/png;base64,' + res.bar_b64;
+      const rep = res.report;
+      let html = '<table><thead><tr><th>Ранг</th><th>Образец</th>';
+      rep.criteria.forEach(c => html += `<th>q (${c.label})</th>`);
+      html += '<th>Технический уровень K</th></tr></thead><tbody>';
+      rep.items.forEach(it => {
+        html += `<tr><td><b>${it.rank}</b></td><td style="text-align:left;"><b>${it.name}</b></td>`;
+        rep.criteria.forEach(c => html += `<td>${it.relative_values[c.key].toFixed(3)}</td>`);
+        html += `<td><b>${it.technical_level.toFixed(4)}</b></td></tr>`;
+      });
+      html += '</tbody></table>';
+      document.getElementById('q-result-table').innerHTML = html;
+    }
+
+    async function uploadQualityCsv(input) {
+      if (!input.files.length) return;
+      const text = await input.files[0].text();
+      const ptype = document.getElementById('q-type').value;
+      const strategy = document.getElementById('q-strategy').value;
+      const res = await api('/api/quality/upload_csv', 'POST', { product_type: ptype, strategy, csv_text: text });
+      if (res.error) return alert(res.error);
+      catalog[ptype].samples = res.report.items.map(it => ({ name: it.name, values: it.raw_values }));
+      renderQualityInputs();
+      await evaluateQuality();
+    }
+
+    // ── FORECAST ──
+    async function initForecast() {
+      forecastOverview = await api('/api/forecast/overview');
+      renderForecastOverview();
+      await runPointForecast();
+      await runIntervalForecast();
+    }
+
+    function renderForecastOverview() {
+      const s = forecastOverview.summary;
+      document.getElementById('f-degree').value = String(forecastOverview.active_degree);
+      document.getElementById('f-heatmap-img').src = 'data:image/png;base64,' + forecastOverview.heatmap_b64;
+      document.getElementById('f-comp-img').src = 'data:image/png;base64,' + forecastOverview.comparison_b64;
+
+      let html = '<table><thead><tr><th>Модель</th><th>Параметров</th><th>Train R²</th><th>Test R²</th><th>Train RMSE</th><th>Test RMSE</th><th>Test MAE</th><th>Разрыв (переобучение)</th></tr></thead><tbody>';
+      s.models.forEach(m => {
+        const mark = m.model_name === s.recommended_model ? ' ★' : '';
+        html += `<tr><td style="text-align:left;"><b>${m.model_name}${mark}</b></td><td>${m.n_features_poly}</td><td>${m.train_r2}</td><td><b>${m.test_r2}</b></td><td>${m.train_rmse}</td><td><b>${m.test_rmse}</b></td><td>${m.test_mae}</td><td>${m.overfit_gap}</td></tr>`;
+      });
+      html += '</tbody></table>';
+      document.getElementById('f-metrics-table').innerHTML = html;
+
+      const best = s.models.find(m => m.degree === forecastOverview.active_degree) || s.models[0];
+      document.getElementById('f-formula').textContent = 'Рекомендуемая модель: ' + best.model_name + ' | ' + best.formula_text;
+
+      // Point inputs + varied feature selector
+      const inpDiv = document.getElementById('f-point-inputs');
+      const sel = document.getElementById('f-var-feature');
+      inpDiv.innerHTML = '';
+      sel.innerHTML = '';
+      s.feature_columns.forEach(col => {
+        const st = s.feature_stats[col];
+        inpDiv.innerHTML += `<label>${col}<input type="number" step="any" data-fcol="${col}" value="${st.mean}" style="width:110px;" /></label>`;
+        sel.innerHTML += `<option value="${col}">${col}</option>`;
+      });
+      updateIntervalBounds();
+    }
+
+    function updateIntervalBounds() {
+      const col = document.getElementById('f-var-feature').value;
+      const st = forecastOverview.summary.feature_stats[col];
+      document.getElementById('f-start').value = st.min;
+      document.getElementById('f-end').value = st.max;
+    }
+
+    function collectForecastFeatures() {
+      const vals = {};
+      document.querySelectorAll('input[data-fcol]').forEach(inp => {
+        vals[inp.dataset.fcol] = parseFloat(inp.value) || 0;
+      });
+      return vals;
+    }
+
+    async function runPointForecast() {
+      const features = collectForecastFeatures();
+      const degree = parseInt(document.getElementById('f-degree').value, 10);
+      const res = await api('/api/forecast/point', 'POST', { features, degree });
+      const box = document.getElementById('f-point-result');
+      box.style.display = 'block';
+      box.textContent = `Прогнозное значение ${res.target} (полином степени ${res.degree}): ${res.predicted_value}`;
+    }
+
+    async function runIntervalForecast() {
+      const fixed_values = collectForecastFeatures();
+      const varied_feature = document.getElementById('f-var-feature').value;
+      const start_val = parseFloat(document.getElementById('f-start').value);
+      const end_val = parseFloat(document.getElementById('f-end').value);
+      const degree = parseInt(document.getElementById('f-degree').value, 10);
+      const res = await api('/api/forecast/interval', 'POST', { fixed_values, varied_feature, start_val, end_val, steps: 45, degree });
+      document.getElementById('f-interval-img').src = 'data:image/png;base64,' + res.chart_b64;
+    }
+
+    async function uploadForecastCsv(input) {
+      if (!input.files.length) return;
+      const text = await input.files[0].text();
+      forecastOverview = await api('/api/forecast/upload_csv', 'POST', { csv_text: text });
+      if (forecastOverview.error) return alert(forecastOverview.error);
+      renderForecastOverview();
+      await runPointForecast();
+      await runIntervalForecast();
+    }
+
+    // ── OPTIMIZATION ──
+    async function initOptimization() {
+      const res = await api('/api/optimization/current');
+      optProblem = res.problem;
+      renderOptTable(optProblem);
+      renderOptResult(res);
+    }
+
+    function renderOptTable(prob) {
+      let html = '<table><thead><tr><th>Линия \\ Оператор</th>';
+      prob.consumers.forEach(c => html += `<th>${c}</th>`);
+      html += `<th>Мощность (${prob.unit_volume})</th></tr></thead><tbody>`;
+      prob.suppliers.forEach((s, i) => {
+        html += `<tr><td><b>${s}</b></td>`;
+        prob.consumers.forEach((_, j) => {
+          html += `<td><input type="number" step="any" data-cost="${i}-${j}" value="${prob.costs[i][j]}" /></td>`;
+        });
+        html += `<td><input type="number" step="any" data-sup="${i}" value="${prob.supply[i]}" /></td></tr>`;
+      });
+      html += `<tr><td><b>Спрос (${prob.unit_volume})</b></td>`;
+      prob.demand.forEach((d, j) => {
+        html += `<td><input type="number" step="any" data-dem="${j}" value="${d}" /></td>`;
+      });
+      html += '<td>—</td></tr></tbody></table>';
+      document.getElementById('opt-input-table').innerHTML = html;
+    }
+
+    async function solveOptimization() {
+      const m = optProblem.suppliers.length;
+      const n = optProblem.consumers.length;
+      const supply = [], demand = [], costs = [];
+      for (let i = 0; i < m; i++) {
+        supply.push(parseFloat(document.querySelector(`input[data-sup="${i}"]`).value) || 0);
+        const row = [];
+        for (let j = 0; j < n; j++) {
+          row.push(parseFloat(document.querySelector(`input[data-cost="${i}-${j}"]`).value) || 0);
+        }
+        costs.push(row);
+      }
+      for (let j = 0; j < n; j++) {
+        demand.push(parseFloat(document.querySelector(`input[data-dem="${j}"]`).value) || 0);
+      }
+      const payload = { ...optProblem, supply, demand, costs };
+      const res = await api('/api/optimization/solve', 'POST', payload);
+      if (res.error) return alert(res.error);
+      renderOptResult(res);
+    }
+
+    function renderOptResult(res) {
+      const sol = res.solution;
+      const box = document.getElementById('opt-summary');
+      box.style.display = 'block';
+      box.textContent = `${sol.status_message} Минимальные суммарные расходы: ${sol.total_cost.toLocaleString('ru-RU')} тыс. руб. (Суммарная мощность: ${sol.total_supply}, суммарный спрос: ${sol.total_demand} ${sol.unit_volume}).`;
+      document.getElementById('opt-plan-img').src = 'data:image/png;base64,' + res.plan_b64;
+      document.getElementById('opt-util-img').src = 'data:image/png;base64,' + res.utilization_b64;
+    }
+
+    // ── DASHBOARD ──
+    async function loadDashboard() {
+      const res = await api('/api/dashboard');
+      const k = res.kpis;
+      document.getElementById('dash-kpis').innerHTML = `
+        <div class="kpi"><div class="lbl">Лидер качества (${k.product_type})</div><div class="val">${k.best_product}</div><div class="lbl">Показатель K = ${k.best_product_score}</div></div>
+        <div class="kpi"><div class="lbl">Лучшая модель прогноза</div><div class="val">Test R² = ${k.best_model_r2}</div><div class="lbl">${k.best_model} (RMSE = ${k.best_model_rmse})</div></div>
+        <div class="kpi"><div class="lbl">Оптимальные затраты на поставки</div><div class="val">${k.min_total_cost.toLocaleString('ru-RU')} т.р.</div><div class="lbl">Поставлено ${k.total_shipped} из ${k.total_capacity} ед./год</div></div>
+      `;
+      document.getElementById('dash-img').src = 'data:image/png;base64,' + res.dashboard_b64;
+    }
+
+    // Поддержка URL-параметра ?tab=... для быстрого открытия нужного раздела
+    window.addEventListener('DOMContentLoaded', async () => {
+      await initQuality();
+      await initForecast();
+      await initOptimization();
+      await loadDashboard();
+      const params = new URLSearchParams(window.location.search);
+      const tab = params.get('tab');
+      if (tab && ['quality', 'forecast', 'opt', 'dash'].includes(tab)) {
+        switchTab(tab);
+      }
+    });
+  </script>
+</body>
+</html>

@@ -1,0 +1,6 @@
+name,gain_dbi,vswr,bandwidth_mhz,front_to_back_db,wind_load_kmh,weight_kg
+Kathrein 80010922,18.2,1.35,960,28.0,240,24.5
+CommScope FFHH-65C-R3,17.8,1.4,1020,27.0,241,26.8
+Huawei ATR4518R6v06,18.5,1.38,980,26.5,250,23.0
+RFS APXVLL19P_43,17.2,1.45,850,25.5,220,21.2
+Rosenberger S-Wave 18-65,17.6,1.42,900,26.0,230,22.8

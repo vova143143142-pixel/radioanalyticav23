@@ -1,0 +1,6 @@
+name,speed_mbps,mimo_streams,coverage_m2,latency_ms,power_w,price_krub
+ASUS RT-AX88U Pro,6000,8,220,1.8,24.0,26.5
+TP-Link Archer AX73,5400,6,185,2.3,18.5,11.5
+Keenetic Ultra KN-1811,3000,4,175,2.0,16.0,18.9
+MikroTik hAP ax3,1800,4,160,1.9,15.0,14.2
+Cisco Catalyst C9120AXI,5380,8,250,1.5,25.5,48.0
